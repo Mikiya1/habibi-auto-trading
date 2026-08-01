@@ -110,7 +110,7 @@ export default function StockDetailPage() {
             <p className="detailCode num">HAB-{String(car.id).padStart(4, "0")}</p>
 
             <div className="detailPhoto">
-              <Image src={VEHICLE_PHOTOS[idx % VEHICLE_PHOTOS.length]} alt={carName} fill sizes="60vw" style={{ objectFit: "cover" }} />
+              <Image src={car.photoUrl || VEHICLE_PHOTOS[idx % VEHICLE_PHOTOS.length]} alt={carName} fill sizes="60vw" style={{ objectFit: "cover" }} />
             </div>
 
             <h2 className="sectionSubtitle"><Bi ja="車両スペック" en="Vehicle Specifications" /></h2>
@@ -171,7 +171,7 @@ export default function StockDetailPage() {
                 return (
                   <Link href={`/stock/${c.id}`} key={c.id} style={{ display: "block", color: "inherit" }}>
                     <div style={{ aspectRatio: "4/3", position: "relative", overflow: "hidden", marginBottom: 10 }}>
-                      <Image src={VEHICLE_PHOTOS[sIdx % VEHICLE_PHOTOS.length]} alt={c.name} fill sizes="25vw" style={{ objectFit: "cover" }} />
+                      <Image src={c.photoUrl || VEHICLE_PHOTOS[sIdx % VEHICLE_PHOTOS.length]} alt={c.name} fill sizes="25vw" style={{ objectFit: "cover" }} />
                     </div>
                     <div style={{ fontSize: 15, fontFamily: "Georgia", marginBottom: 4 }}>{lang === "ja" ? c.name : c.nameEn}</div>
                     <div style={{ fontSize: 16, color: "var(--wine)", fontFamily: "Georgia" }} className="num">¥{(c.price * 10000).toLocaleString()}</div>

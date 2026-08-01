@@ -75,7 +75,14 @@ export default function PartsPage() {
           {pageItems.map((p) => (
             <Link href={`/parts/${p.id}`} key={p.id} style={{ display: "block", color: "inherit" }}>
               <article>
-                <div className="partVisual">{PART_ICONS[p.cat] || "▢"}</div>
+                <div className="partVisual">
+                  {p.photoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={p.photoUrl} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  ) : (
+                    PART_ICONS[p.cat] || "▢"
+                  )}
+                </div>
                 <small>{lang === "ja" ? p.catLabel : p.catLabelEn}</small>
                 <h3>{lang === "ja" ? p.name : p.nameEn}</h3>
                 <p>{lang === "ja" ? p.fit : p.fitEn}</p>

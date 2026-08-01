@@ -5,6 +5,7 @@ import {
   loadCars, addCar, updateCar, deleteCar, Car,
   loadParts, addPart, updatePart, deletePart, Part,
   listInquiries, updateInquiryStatus, Inquiry,
+  uploadPhoto,
 } from "../lib/data";
 
 const PASSCODE = "habibi2026";
@@ -28,6 +29,7 @@ export default function AdminPage() {
 
   const [carModal, setCarModal] = useState<Partial<Car> | null>(null);
   const [partModal, setPartModal] = useState<Partial<Part> | null>(null);
+  const [uploading, setUploading] = useState(false);
   const [toast, setToast] = useState("");
 
   useEffect(() => {
@@ -65,6 +67,21 @@ export default function AdminPage() {
       showToast("車両を保存しました");
     } catch (e) { console.error(e); showToast("保存に失敗しました"); }
   }
+  async function handleCarPhoto(file: File | null) {
+    if (!file || !carModal?.id) return;
+    setUploading(true);
+    try {
+      const url = await uploadPhoto(file, "car", carModal.id);
+      setCarModal({ ...carModal, photoUrl: url });
+      showToast("画像をアップロードしました（保存を押して確定してください）");
+    } catch (e) {
+      console.error(e);
+      showToast("アップロードに失敗しました");
+    } finally {
+      setUploading(false);
+    }
+  }
+
   async function handleDeleteCar(id: number) {
     if (!confirm("この車両を削除しますか？")) return;
     await deleteCar(id);
@@ -83,6 +100,21 @@ export default function AdminPage() {
       showToast("部品を保存しました");
     } catch (e) { console.error(e); showToast("保存に失敗しました"); }
   }
+  async function handlePartPhoto(file: File | null) {
+    if (!file || !partModal?.id) return;
+    setUploading(true);
+    try {
+      const url = await uploadPhoto(file, "part", partModal.id);
+      setPartModal({ ...partModal, photoUrl: url });
+      showToast("画像をアップロードしました（保存を押して確定してください）");
+    } catch (e) {
+      console.error(e);
+      showToast("アップロードに失敗しました");
+    } finally {
+      setUploading(false);
+    }
+  }
+
   async function handleDeletePart(id: number) {
     if (!confirm("この部品を削除しますか？")) return;
     await deletePart(id);
@@ -234,6 +266,21 @@ export default function AdminPage() {
                 <input type="checkbox" checked={!!carModal.export} onChange={(e) => setCarModal({ ...carModal, export: e.target.checked })} style={{ width: "auto" }} />
                 <label style={{ margin: 0 }}>輸出向け</label>
               </div>
+              <div className="full">
+                <label>車両写真</label>
+                {carModal.id ? (
+                  <>
+                    <input type="file" accept="image/*" onChange={(e) => handleCarPhoto(e.target.files?.[0] || null)} disabled={uploading} />
+                    {uploading && <p style={{ fontSize: 11, color: "#999" }}>アップロード中...</p>}
+                    {carModal.photoUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={carModal.photoUrl} alt="preview" style={{ width: "100%", maxHeight: 160, objectFit: "cover", marginTop: 8 }} />
+                    )}
+                  </>
+                ) : (
+                  <p style={{ fontSize: 12, color: "#999" }}>先に保存してから、編集画面で写真をアップロードできます。</p>
+                )}
+              </div>
               <div className="full"><label>担当者コメント（日本語）</label><textarea rows={3} value={carModal.comment || ""} onChange={(e) => setCarModal({ ...carModal, comment: e.target.value })} /></div>
             </div>
             <div style={{ display: "flex", gap: 10, marginTop: 22, justifyContent: "flex-end" }}>
@@ -267,6 +314,21 @@ export default function AdminPage() {
               <div><label>品番</label><input value={partModal.partNo || ""} onChange={(e) => setPartModal({ ...partModal, partNo: e.target.value })} /></div>
               <div><label>価格（円）</label><input type="number" value={partModal.price || ""} onChange={(e) => setPartModal({ ...partModal, price: Number(e.target.value) })} /></div>
               <div><label>在庫数</label><input type="number" value={partModal.stock || ""} onChange={(e) => setPartModal({ ...partModal, stock: Number(e.target.value) })} /></div>
+              <div className="full">
+                <label>部品写真</label>
+                {partModal.id ? (
+                  <>
+                    <input type="file" accept="image/*" onChange={(e) => handlePartPhoto(e.target.files?.[0] || null)} disabled={uploading} />
+                    {uploading && <p style={{ fontSize: 11, color: "#999" }}>アップロード中...</p>}
+                    {partModal.photoUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={partModal.photoUrl} alt="preview" style={{ width: "100%", maxHeight: 160, objectFit: "cover", marginTop: 8 }} />
+                    )}
+                  </>
+                ) : (
+                  <p style={{ fontSize: 12, color: "#999" }}>先に保存してから、編集画面で写真をアップロードできます。</p>
+                )}
+              </div>
               <div className="full"><label>商品説明</label><textarea rows={3} value={partModal.desc || ""} onChange={(e) => setPartModal({ ...partModal, desc: e.target.value })} /></div>
             </div>
             <div style={{ display: "flex", gap: 10, marginTop: 22, justifyContent: "flex-end" }}>

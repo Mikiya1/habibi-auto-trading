@@ -89,7 +89,12 @@ export default function PartDetailPage() {
             <p className="detailCode num"><Bi ja="品番 " en="P/N " />{part.partNo}</p>
 
             <div className="detailPhoto" style={{ background: "#e7e3db", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 90, color: "#999" }}>
-              {PART_ICONS[part.cat] || "▢"}
+              {part.photoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={part.photoUrl} alt={partName} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              ) : (
+                PART_ICONS[part.cat] || "▢"
+              )}
             </div>
 
             <h2 className="sectionSubtitle"><Bi ja="部品情報" en="Part Information" /></h2>

@@ -130,7 +130,7 @@ export default function Home() {
             return (
               <Link className="vehicle" href={`/stock/${c.id}`} key={c.id}>
                 <div className="vehiclePhoto">
-                  <Image src={VEHICLE_PHOTOS[i % VEHICLE_PHOTOS.length]} alt={carName} fill sizes="(max-width: 900px) 100vw, 33vw" style={{ objectFit: "cover" }} />
+                  <Image src={c.photoUrl || VEHICLE_PHOTOS[i % VEHICLE_PHOTOS.length]} alt={carName} fill sizes="(max-width: 900px) 100vw, 33vw" style={{ objectFit: "cover" }} />
                   <span className={`vstatus ${c.status}`}>{status}</span>
                   <span className="vcode">HAB-{String(c.id).padStart(4, "0")}</span>
                 </div>
@@ -171,7 +171,14 @@ export default function Home() {
           {previewParts.map((p, i) => (
             <Link href={`/parts/${p.id}`} key={p.id} style={{ display: "block", color: "inherit" }}>
               <article>
-                <div className="partVisual">{PART_ICONS[i % PART_ICONS.length]}</div>
+                <div className="partVisual">
+                  {p.photoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={p.photoUrl} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                  ) : (
+                    PART_ICONS[i % PART_ICONS.length]
+                  )}
+                </div>
                 <small>{lang === "ja" ? p.catLabel : p.catLabelEn}</small>
                 <h3>{lang === "ja" ? p.name : p.nameEn}</h3>
                 <p>{lang === "ja" ? p.fit : p.fitEn}</p>

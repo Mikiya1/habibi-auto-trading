@@ -43,6 +43,7 @@ export type Car = {
   naviEn: string;
   other: string;
   otherEn: string;
+  photoUrl: string | null;
 };
 
 export type Part = {
@@ -60,6 +61,7 @@ export type Part = {
   stock: number;
   desc: string;
   descEn: string;
+  photoUrl: string | null;
 };
 
 export type Inquiry = {
@@ -83,10 +85,12 @@ const CAR_FIELD_MAP: Record<string, string> = {
   transEn: "trans_en", driveEn: "drive_en", colorEn: "color_en", engineEn: "engine_en",
   shakenEn: "shaken_en", repairEn: "repair_en", commentEn: "comment_en",
   safetyEn: "safety_en", comfortEn: "comfort_en", naviEn: "navi_en", otherEn: "other_en",
+  photoUrl: "photo_url",
 };
 const PART_FIELD_MAP: Record<string, string> = {
   nameEn: "name_en", catLabel: "cat_label", catLabelEn: "cat_label_en",
   fitEn: "fit_en", partNo: "part_no", desc: "description", descEn: "description_en",
+  photoUrl: "photo_url",
 };
 
 function toSnake(obj: Record<string, unknown>, map: Record<string, string>) {
@@ -103,6 +107,20 @@ function toCamelPart(row: Record<string, unknown>): Part {
   const out: Record<string, unknown> = { ...row };
   for (const camel in PART_FIELD_MAP) out[camel] = row[PART_FIELD_MAP[camel]];
   return out as Part;
+}
+
+/* ===== PHOTO UPLOAD (Supabase Storage) ===== */
+export async function uploadPhoto(file: File, kind: "car" | "part", id: number): Promise<string> {
+  const sb = createClient();
+  const ext = file.name.split(".").pop() || "jpg";
+  const path = `${kind}/${id}-${Date.now()}.${ext}`;
+  const { error } = await sb.storage.from("vehicle-photos").upload(path, file, {
+    cacheControl: "3600",
+    upsert: true,
+  });
+  if (error) throw error;
+  const { data } = sb.storage.from("vehicle-photos").getPublicUrl(path);
+  return data.publicUrl;
 }
 
 /* ===== CARS ===== */
