@@ -5,7 +5,7 @@ import {
   loadCars, addCar, updateCar, deleteCar, Car,
   loadParts, addPart, updatePart, deletePart, Part,
   listInquiries, updateInquiryStatus, Inquiry,
-  uploadPhoto,
+  uploadPhotos,
 } from "../lib/data";
 
 const PASSCODE = "habibi2026";
@@ -67,19 +67,25 @@ export default function AdminPage() {
       showToast("車両を保存しました");
     } catch (e) { console.error(e); showToast("保存に失敗しました"); }
   }
-  async function handleCarPhoto(file: File | null) {
-    if (!file || !carModal?.id) return;
+  async function handleCarPhoto(files: FileList | null) {
+    if (!files || !files.length || !carModal?.id) return;
     setUploading(true);
     try {
-      const url = await uploadPhoto(file, "car", carModal.id);
-      setCarModal({ ...carModal, photoUrl: url });
-      showToast("画像をアップロードしました（保存を押して確定してください）");
+      const urls = await uploadPhotos(Array.from(files), "car", carModal.id);
+      setCarModal({ ...carModal, photos: [...(carModal.photos || []), ...urls] });
+      showToast(`${urls.length}枚アップロードしました（保存を押して確定してください）`);
     } catch (e) {
       console.error(e);
       showToast("アップロードに失敗しました");
     } finally {
       setUploading(false);
     }
+  }
+  function removeCarPhoto(index: number) {
+    if (!carModal) return;
+    const next = [...(carModal.photos || [])];
+    next.splice(index, 1);
+    setCarModal({ ...carModal, photos: next });
   }
 
   async function handleDeleteCar(id: number) {
@@ -100,19 +106,25 @@ export default function AdminPage() {
       showToast("部品を保存しました");
     } catch (e) { console.error(e); showToast("保存に失敗しました"); }
   }
-  async function handlePartPhoto(file: File | null) {
-    if (!file || !partModal?.id) return;
+  async function handlePartPhoto(files: FileList | null) {
+    if (!files || !files.length || !partModal?.id) return;
     setUploading(true);
     try {
-      const url = await uploadPhoto(file, "part", partModal.id);
-      setPartModal({ ...partModal, photoUrl: url });
-      showToast("画像をアップロードしました（保存を押して確定してください）");
+      const urls = await uploadPhotos(Array.from(files), "part", partModal.id);
+      setPartModal({ ...partModal, photos: [...(partModal.photos || []), ...urls] });
+      showToast(`${urls.length}枚アップロードしました（保存を押して確定してください）`);
     } catch (e) {
       console.error(e);
       showToast("アップロードに失敗しました");
     } finally {
       setUploading(false);
     }
+  }
+  function removePartPhoto(index: number) {
+    if (!partModal) return;
+    const next = [...(partModal.photos || [])];
+    next.splice(index, 1);
+    setPartModal({ ...partModal, photos: next });
   }
 
   async function handleDeletePart(id: number) {
@@ -267,14 +279,25 @@ export default function AdminPage() {
                 <label style={{ margin: 0 }}>輸出向け</label>
               </div>
               <div className="full">
-                <label>車両写真</label>
+                <label>車両写真（複数選択可）</label>
                 {carModal.id ? (
                   <>
-                    <input type="file" accept="image/*" onChange={(e) => handleCarPhoto(e.target.files?.[0] || null)} disabled={uploading} />
+                    <input type="file" accept="image/*" multiple onChange={(e) => handleCarPhoto(e.target.files)} disabled={uploading} />
                     {uploading && <p style={{ fontSize: 11, color: "#999" }}>アップロード中...</p>}
-                    {carModal.photoUrl && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={carModal.photoUrl} alt="preview" style={{ width: "100%", maxHeight: 160, objectFit: "cover", marginTop: 8 }} />
+                    {!!(carModal.photos && carModal.photos.length) && (
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginTop: 10 }}>
+                        {carModal.photos.map((url, i) => (
+                          <div key={url + i} style={{ position: "relative" }}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={url} alt={`photo-${i}`} style={{ width: "100%", aspectRatio: "4/3", objectFit: "cover", display: "block" }} />
+                            <button
+                              type="button"
+                              onClick={() => removeCarPhoto(i)}
+                              style={{ position: "absolute", top: 2, right: 2, background: "#171817", color: "#fff", border: "none", width: 20, height: 20, fontSize: 11, cursor: "pointer" }}
+                            >×</button>
+                          </div>
+                        ))}
+                      </div>
                     )}
                   </>
                 ) : (
@@ -315,14 +338,25 @@ export default function AdminPage() {
               <div><label>価格（円）</label><input type="number" value={partModal.price || ""} onChange={(e) => setPartModal({ ...partModal, price: Number(e.target.value) })} /></div>
               <div><label>在庫数</label><input type="number" value={partModal.stock || ""} onChange={(e) => setPartModal({ ...partModal, stock: Number(e.target.value) })} /></div>
               <div className="full">
-                <label>部品写真</label>
+                <label>部品写真（複数選択可）</label>
                 {partModal.id ? (
                   <>
-                    <input type="file" accept="image/*" onChange={(e) => handlePartPhoto(e.target.files?.[0] || null)} disabled={uploading} />
+                    <input type="file" accept="image/*" multiple onChange={(e) => handlePartPhoto(e.target.files)} disabled={uploading} />
                     {uploading && <p style={{ fontSize: 11, color: "#999" }}>アップロード中...</p>}
-                    {partModal.photoUrl && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={partModal.photoUrl} alt="preview" style={{ width: "100%", maxHeight: 160, objectFit: "cover", marginTop: 8 }} />
+                    {!!(partModal.photos && partModal.photos.length) && (
+                      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginTop: 10 }}>
+                        {partModal.photos.map((url, i) => (
+                          <div key={url + i} style={{ position: "relative" }}>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={url} alt={`photo-${i}`} style={{ width: "100%", aspectRatio: "4/3", objectFit: "cover", display: "block" }} />
+                            <button
+                              type="button"
+                              onClick={() => removePartPhoto(i)}
+                              style={{ position: "absolute", top: 2, right: 2, background: "#171817", color: "#fff", border: "none", width: 20, height: 20, fontSize: 11, cursor: "pointer" }}
+                            >×</button>
+                          </div>
+                        ))}
+                      </div>
                     )}
                   </>
                 ) : (

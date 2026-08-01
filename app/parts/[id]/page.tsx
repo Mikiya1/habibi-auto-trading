@@ -26,8 +26,10 @@ export default function PartDetailPage() {
   const [msg, setMsg] = useState("");
   const [sent, setSent] = useState(false);
   const [toast, setToast] = useState("");
+  const [photoIdx, setPhotoIdx] = useState(0);
 
   useEffect(() => { loadParts().then(setParts); }, []);
+  useEffect(() => { setPhotoIdx(0); }, [id]);
 
   const part = parts.find((p) => p.id === id);
 
@@ -89,13 +91,30 @@ export default function PartDetailPage() {
             <p className="detailCode num"><Bi ja="品番 " en="P/N " />{part.partNo}</p>
 
             <div className="detailPhoto" style={{ background: "#e7e3db", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 90, color: "#999" }}>
-              {part.photoUrl ? (
+              {part.photos?.[photoIdx] ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={part.photoUrl} alt={partName} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                <img src={part.photos[photoIdx]} alt={partName} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
               ) : (
                 PART_ICONS[part.cat] || "▢"
               )}
             </div>
+            {part.photos && part.photos.length > 1 && (
+              <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(part.photos.length, 4)}, 1fr)`, gap: 8, marginBottom: 18 }}>
+                {part.photos.map((url, i) => (
+                  <button
+                    key={url + i}
+                    onClick={() => setPhotoIdx(i)}
+                    style={{
+                      padding: 0, border: i === photoIdx ? "2px solid var(--wine)" : "1px solid var(--line)",
+                      aspectRatio: "4/3", overflow: "hidden", cursor: "pointer", background: "none",
+                    }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={url} alt={`${partName} ${i + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                  </button>
+                ))}
+              </div>
+            )}
 
             <h2 className="sectionSubtitle"><Bi ja="部品情報" en="Part Information" /></h2>
             <table className="specTable">

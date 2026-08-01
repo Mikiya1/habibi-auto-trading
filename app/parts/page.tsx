@@ -76,9 +76,9 @@ export default function PartsPage() {
             <Link href={`/parts/${p.id}`} key={p.id} style={{ display: "block", color: "inherit" }}>
               <article>
                 <div className="partVisual">
-                  {p.photoUrl ? (
+                  {p.photos?.[0] ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={p.photoUrl} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                    <img src={p.photos?.[0]} alt={p.name} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                   ) : (
                     PART_ICONS[p.cat] || "▢"
                   )}

@@ -81,7 +81,7 @@ export default function StockPage() {
             return (
               <Link className="vehicle" href={`/stock/${c.id}`} key={c.id}>
                 <div className="vehiclePhoto">
-                  <Image src={c.photoUrl || VEHICLE_PHOTOS[idx % VEHICLE_PHOTOS.length]} alt={carName} fill sizes="(max-width: 900px) 100vw, 33vw" style={{ objectFit: "cover" }} />
+                  <Image src={c.photos?.[0] || VEHICLE_PHOTOS[idx % VEHICLE_PHOTOS.length]} alt={carName} fill sizes="(max-width: 900px) 100vw, 33vw" style={{ objectFit: "cover" }} />
                   <span className={`vstatus ${c.status}`}>{status}</span>
                   <span className="vcode">HAB-{String(c.id).padStart(4, "0")}</span>
                 </div>

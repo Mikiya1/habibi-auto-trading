@@ -31,8 +31,10 @@ export default function StockDetailPage() {
   const [msg, setMsg] = useState("");
   const [sent, setSent] = useState(false);
   const [toast, setToast] = useState("");
+  const [photoIdx, setPhotoIdx] = useState(0);
 
   useEffect(() => { loadCars().then(setCars); }, []);
+  useEffect(() => { setPhotoIdx(0); }, [id]);
 
   const car = cars.find((c) => c.id === id);
   const idx = cars.findIndex((c) => c.id === id);
@@ -110,8 +112,25 @@ export default function StockDetailPage() {
             <p className="detailCode num">HAB-{String(car.id).padStart(4, "0")}</p>
 
             <div className="detailPhoto">
-              <Image src={car.photoUrl || VEHICLE_PHOTOS[idx % VEHICLE_PHOTOS.length]} alt={carName} fill sizes="60vw" style={{ objectFit: "cover" }} />
+              <Image src={car.photos?.[photoIdx] || VEHICLE_PHOTOS[idx % VEHICLE_PHOTOS.length]} alt={carName} fill sizes="60vw" style={{ objectFit: "cover" }} />
             </div>
+            {car.photos && car.photos.length > 1 && (
+              <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(car.photos.length, 5)}, 1fr)`, gap: 8, marginBottom: 18 }}>
+                {car.photos.map((url, i) => (
+                  <button
+                    key={url + i}
+                    onClick={() => setPhotoIdx(i)}
+                    style={{
+                      padding: 0, border: i === photoIdx ? "2px solid var(--wine)" : "1px solid var(--line)",
+                      aspectRatio: "4/3", overflow: "hidden", cursor: "pointer", background: "none",
+                    }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={url} alt={`${carName} ${i + 1}`} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                  </button>
+                ))}
+              </div>
+            )}
 
             <h2 className="sectionSubtitle"><Bi ja="車両スペック" en="Vehicle Specifications" /></h2>
             <table className="specTable">
@@ -171,7 +190,7 @@ export default function StockDetailPage() {
                 return (
                   <Link href={`/stock/${c.id}`} key={c.id} style={{ display: "block", color: "inherit" }}>
                     <div style={{ aspectRatio: "4/3", position: "relative", overflow: "hidden", marginBottom: 10 }}>
-                      <Image src={c.photoUrl || VEHICLE_PHOTOS[sIdx % VEHICLE_PHOTOS.length]} alt={c.name} fill sizes="25vw" style={{ objectFit: "cover" }} />
+                      <Image src={c.photos?.[0] || VEHICLE_PHOTOS[sIdx % VEHICLE_PHOTOS.length]} alt={c.name} fill sizes="25vw" style={{ objectFit: "cover" }} />
                     </div>
                     <div style={{ fontSize: 15, fontFamily: "Georgia", marginBottom: 4 }}>{lang === "ja" ? c.name : c.nameEn}</div>
                     <div style={{ fontSize: 16, color: "var(--wine)", fontFamily: "Georgia" }} className="num">¥{(c.price * 10000).toLocaleString()}</div>

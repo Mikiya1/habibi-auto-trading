@@ -43,7 +43,7 @@ export type Car = {
   naviEn: string;
   other: string;
   otherEn: string;
-  photoUrl: string | null;
+  photos: string[];
 };
 
 export type Part = {
@@ -61,7 +61,7 @@ export type Part = {
   stock: number;
   desc: string;
   descEn: string;
-  photoUrl: string | null;
+  photos: string[];
 };
 
 export type Inquiry = {
@@ -85,12 +85,10 @@ const CAR_FIELD_MAP: Record<string, string> = {
   transEn: "trans_en", driveEn: "drive_en", colorEn: "color_en", engineEn: "engine_en",
   shakenEn: "shaken_en", repairEn: "repair_en", commentEn: "comment_en",
   safetyEn: "safety_en", comfortEn: "comfort_en", naviEn: "navi_en", otherEn: "other_en",
-  photoUrl: "photo_url",
 };
 const PART_FIELD_MAP: Record<string, string> = {
   nameEn: "name_en", catLabel: "cat_label", catLabelEn: "cat_label_en",
   fitEn: "fit_en", partNo: "part_no", desc: "description", descEn: "description_en",
-  photoUrl: "photo_url",
 };
 
 function toSnake(obj: Record<string, unknown>, map: Record<string, string>) {
@@ -113,7 +111,7 @@ function toCamelPart(row: Record<string, unknown>): Part {
 export async function uploadPhoto(file: File, kind: "car" | "part", id: number): Promise<string> {
   const sb = createClient();
   const ext = file.name.split(".").pop() || "jpg";
-  const path = `${kind}/${id}-${Date.now()}.${ext}`;
+  const path = `${kind}/${id}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
   const { error } = await sb.storage.from("vehicle-photos").upload(path, file, {
     cacheControl: "3600",
     upsert: true,
@@ -121,6 +119,14 @@ export async function uploadPhoto(file: File, kind: "car" | "part", id: number):
   if (error) throw error;
   const { data } = sb.storage.from("vehicle-photos").getPublicUrl(path);
   return data.publicUrl;
+}
+
+export async function uploadPhotos(files: File[], kind: "car" | "part", id: number): Promise<string[]> {
+  const urls: string[] = [];
+  for (const file of files) {
+    urls.push(await uploadPhoto(file, kind, id));
+  }
+  return urls;
 }
 
 /* ===== CARS ===== */
