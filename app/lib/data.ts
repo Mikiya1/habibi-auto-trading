@@ -144,7 +144,9 @@ export async function addCar(carData: Partial<Car>): Promise<Car> {
 }
 export async function updateCar(id: number, carData: Partial<Car>): Promise<Car> {
   const sb = createClient();
-  const { data, error } = await sb.from("cars").update(toSnake(carData, CAR_FIELD_MAP) as never).eq("id", id).select().single();
+  const { id: _omit, ...rest } = carData;
+  void _omit;
+  const { data, error } = await sb.from("cars").update(toSnake(rest, CAR_FIELD_MAP) as never).eq("id", id).select().single();
   if (error) throw error;
   return toCamelCar(data);
 }
@@ -169,7 +171,9 @@ export async function addPart(partData: Partial<Part>): Promise<Part> {
 }
 export async function updatePart(id: number, partData: Partial<Part>): Promise<Part> {
   const sb = createClient();
-  const { data, error } = await sb.from("parts").update(toSnake(partData, PART_FIELD_MAP) as never).eq("id", id).select().single();
+  const { id: _omit, ...rest } = partData;
+  void _omit;
+  const { data, error } = await sb.from("parts").update(toSnake(rest, PART_FIELD_MAP) as never).eq("id", id).select().single();
   if (error) throw error;
   return toCamelPart(data);
 }
