@@ -130,7 +130,7 @@ export default function Home() {
             return (
               <Link className="vehicle" href={`/stock/${c.id}`} key={c.id}>
                 <div className="vehiclePhoto">
-                  <Image src={c.photos?.[0] || VEHICLE_PHOTOS[i % VEHICLE_PHOTOS.length]} alt={carName} fill sizes="(max-width: 900px) 100vw, 33vw" style={{ objectFit: "cover" }} />
+                  <Image src={c.photos?.[0] || VEHICLE_PHOTOS[i % VEHICLE_PHOTOS.length]} alt={carName} fill sizes="(max-width: 900px) 100vw, 33vw" style={{ objectFit: "contain" }} />
                   <span className={`vstatus ${c.status}`}>{status}</span>
                   <span className="vcode">HAB-{String(c.id).padStart(4, "0")}</span>
                 </div>

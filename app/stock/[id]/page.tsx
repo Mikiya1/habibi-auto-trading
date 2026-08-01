@@ -112,7 +112,7 @@ export default function StockDetailPage() {
             <p className="detailCode num">HAB-{String(car.id).padStart(4, "0")}</p>
 
             <div className="detailPhoto">
-              <Image src={car.photos?.[photoIdx] || VEHICLE_PHOTOS[idx % VEHICLE_PHOTOS.length]} alt={carName} fill sizes="60vw" style={{ objectFit: "cover" }} />
+              <Image src={car.photos?.[photoIdx] || VEHICLE_PHOTOS[idx % VEHICLE_PHOTOS.length]} alt={carName} fill sizes="60vw" style={{ objectFit: "contain" }} />
             </div>
             {car.photos && car.photos.length > 1 && (
               <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(car.photos.length, 5)}, 1fr)`, gap: 8, marginBottom: 18 }}>
