@@ -63,7 +63,7 @@ export default function StockDetailPage() {
 
   function openWhatsApp() {
     if (!car) return;
-    const text = encodeURIComponent(`【在庫問い合わせ】${car.name} ${car.grade}（${car.year}年 走行${car.km}万km ${car.price}万円）について詳細をお聞きしたいです。`);
+    const text = encodeURIComponent(`【在庫問い合わせ】${car.name} ${car.grade}（${car.year}年 走行${(car.km * 10000).toLocaleString()}km ${car.price}万円）について詳細をお聞きしたいです。`);
     window.open(`https://wa.me/818012345678?text=${text}`, "_blank");
   }
 

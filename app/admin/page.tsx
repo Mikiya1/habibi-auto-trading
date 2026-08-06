@@ -185,7 +185,7 @@ export default function AdminPage() {
               {cars.map((c) => (
                 <tr key={c.id}>
                   <td><b style={{ fontFamily: "Georgia" }}>{c.name}</b><br /><small style={{ color: "#999" }}>{c.grade}</small></td>
-                  <td>{c.year}年 / {c.km}万km</td>
+                  <td>{c.year}年 / {(c.km * 10000).toLocaleString()}km</td>
                   <td>{c.price.toLocaleString()}万円</td>
                   <td>{STATUS_LABEL_JA[c.status]}</td>
                   <td>{c.export ? "✓" : "—"}</td>
