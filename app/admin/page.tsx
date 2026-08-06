@@ -8,6 +8,7 @@ import {
   uploadPhotos,
 } from "../lib/data";
 import { DropZone } from "../components/DropZone";
+import { PhotoReorderGrid } from "../components/PhotoReorderGrid";
 
 const PASSCODE = "habibi2026";
 const CAT_LABEL_JA: Record<string, string> = {
@@ -280,26 +281,15 @@ export default function AdminPage() {
                 <label style={{ margin: 0 }}>輸出向け</label>
               </div>
               <div className="full">
-                <label>車両写真（複数選択可）</label>
+                <label>車両写真（複数選択可・ドラッグで並び替え）</label>
                 {carModal.id ? (
                   <>
                     <DropZone onFiles={handleCarPhoto} disabled={uploading} />
                     {uploading && <p style={{ fontSize: 11, color: "#999" }}>アップロード中...</p>}
-                    {!!(carModal.photos && carModal.photos.length) && (
-                      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginTop: 10 }}>
-                        {carModal.photos.map((url, i) => (
-                          <div key={url + i} style={{ position: "relative" }}>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={url} alt={`photo-${i}`} style={{ width: "100%", aspectRatio: "4/3", objectFit: "cover", display: "block" }} />
-                            <button
-                              type="button"
-                              onClick={() => removeCarPhoto(i)}
-                              style={{ position: "absolute", top: 2, right: 2, background: "#171817", color: "#fff", border: "none", width: 20, height: 20, fontSize: 11, cursor: "pointer" }}
-                            >×</button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                    <PhotoReorderGrid
+                      photos={carModal.photos || []}
+                      onChange={(next) => setCarModal({ ...carModal, photos: next })}
+                    />
                   </>
                 ) : (
                   <p style={{ fontSize: 12, color: "#999" }}>先に保存してから、編集画面で写真をアップロードできます。</p>
@@ -339,26 +329,15 @@ export default function AdminPage() {
               <div><label>価格（円）</label><input type="number" value={partModal.price || ""} onChange={(e) => setPartModal({ ...partModal, price: Number(e.target.value) })} /></div>
               <div><label>在庫数</label><input type="number" value={partModal.stock || ""} onChange={(e) => setPartModal({ ...partModal, stock: Number(e.target.value) })} /></div>
               <div className="full">
-                <label>部品写真（複数選択可）</label>
+                <label>部品写真（複数選択可・ドラッグで並び替え）</label>
                 {partModal.id ? (
                   <>
                     <DropZone onFiles={handlePartPhoto} disabled={uploading} />
                     {uploading && <p style={{ fontSize: 11, color: "#999" }}>アップロード中...</p>}
-                    {!!(partModal.photos && partModal.photos.length) && (
-                      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginTop: 10 }}>
-                        {partModal.photos.map((url, i) => (
-                          <div key={url + i} style={{ position: "relative" }}>
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={url} alt={`photo-${i}`} style={{ width: "100%", aspectRatio: "4/3", objectFit: "cover", display: "block" }} />
-                            <button
-                              type="button"
-                              onClick={() => removePartPhoto(i)}
-                              style={{ position: "absolute", top: 2, right: 2, background: "#171817", color: "#fff", border: "none", width: 20, height: 20, fontSize: 11, cursor: "pointer" }}
-                            >×</button>
-                          </div>
-                        ))}
-                      </div>
-                    )}
+                    <PhotoReorderGrid
+                      photos={partModal.photos || []}
+                      onChange={(next) => setPartModal({ ...partModal, photos: next })}
+                    />
                   </>
                 ) : (
                   <p style={{ fontSize: 12, color: "#999" }}>先に保存してから、編集画面で写真をアップロードできます。</p>
