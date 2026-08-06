@@ -259,3 +259,18 @@ h2{font:400 clamp(32px,4vw,54px)/1.2 Georgia;margin:16px 0}
 @media(max-width:560px){
   .simGrid{grid-template-columns:1fr}
 }
+
+/* ===== DRAG & DROP UPLOAD ZONE ===== */
+.dropZone {
+  border: 2px dashed var(--line);
+  padding: 24px 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  background: var(--cream);
+}
+.dropZone:hover { border-color: var(--wine); }
+.dropZone.dragActive { border-color: var(--wine); background: #f5e9ec; }
+.dropZone p { margin: 0; font-size: 12px; color: var(--mid); }
+.dropZone p.main { font-size: 13px; color: var(--dark); font-weight: 700; margin-bottom: 4px; }
+.dropZone input[type=file] { display: none; }

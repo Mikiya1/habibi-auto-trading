@@ -7,6 +7,7 @@ import {
   listInquiries, updateInquiryStatus, Inquiry,
   uploadPhotos,
 } from "../lib/data";
+import { DropZone } from "../components/DropZone";
 
 const PASSCODE = "habibi2026";
 const CAT_LABEL_JA: Record<string, string> = {
@@ -282,7 +283,7 @@ export default function AdminPage() {
                 <label>車両写真（複数選択可）</label>
                 {carModal.id ? (
                   <>
-                    <input type="file" accept="image/*" multiple onChange={(e) => handleCarPhoto(e.target.files)} disabled={uploading} />
+                    <DropZone onFiles={handleCarPhoto} disabled={uploading} />
                     {uploading && <p style={{ fontSize: 11, color: "#999" }}>アップロード中...</p>}
                     {!!(carModal.photos && carModal.photos.length) && (
                       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginTop: 10 }}>
@@ -341,7 +342,7 @@ export default function AdminPage() {
                 <label>部品写真（複数選択可）</label>
                 {partModal.id ? (
                   <>
-                    <input type="file" accept="image/*" multiple onChange={(e) => handlePartPhoto(e.target.files)} disabled={uploading} />
+                    <DropZone onFiles={handlePartPhoto} disabled={uploading} />
                     {uploading && <p style={{ fontSize: 11, color: "#999" }}>アップロード中...</p>}
                     {!!(partModal.photos && partModal.photos.length) && (
                       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginTop: 10 }}>
