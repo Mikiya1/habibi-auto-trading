@@ -204,7 +204,7 @@ export async function addInquiry(input: {
   if (error) throw error;
 
   // Best-effort email notification via EmailJS (loaded globally in layout.tsx)
-  const w = window as unknown as { emailjs?: { send: (s: string, t: string, params: Record<string, string>) => Promise<unknown> } };
+  const w = window as unknown as { emailjs?: { send: (s: string, t: string, params: Record<string, string>, publicKey: string) => Promise<unknown> } };
   if (w.emailjs) {
     try {
       await w.emailjs.send(
@@ -216,7 +216,8 @@ export async function addInquiry(input: {
           inquiry_type: input.inquiryType || input.kind || "general",
           ref_label: input.refLabel || "—",
           message: input.message || "(no message)",
-        }
+        },
+        "4nJvxT5HgbZYIfDKF"
       );
     } catch (e) {
       console.error("EmailJS notification failed:", e);
