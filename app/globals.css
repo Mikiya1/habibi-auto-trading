@@ -260,6 +260,28 @@ h2{font:400 clamp(32px,4vw,54px)/1.2 Georgia;margin:16px 0}
   .simGrid{grid-template-columns:1fr}
 }
 
+/* ===== KEIRIN ANALYSIS ===== */
+.kr-raceList{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.kr-raceCard{display:block;background:#242524;color:#fff;padding:20px;position:relative}
+.kr-raceCard:hover{transform:translateY(-3px)}
+.kr-raceGrade{position:absolute;top:14px;right:14px;font-size:10px;letter-spacing:.1em;color:#e4a9b3}
+.kr-raceCard h3{font:400 19px Georgia;margin:10px 0 6px}
+.kr-raceCard p{color:#aaa;font-size:13px;margin:0 0 14px}
+.kr-raceDate{font-size:11px;color:#888}
+.kr-back{color:#e4a9b3;font-size:12px;display:inline-block;margin-bottom:20px}
+.kr-sectionTitle{font:400 22px Georgia;margin:36px 0 14px;color:#fff}
+.kr-table{width:100%;border-collapse:collapse;margin-bottom:20px;font-size:13px}
+.kr-table th{text-align:left;padding:10px 12px;background:#242524;color:var(--wine);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.kr-table td{padding:10px 12px;border-top:1px solid #333;color:#ddd}
+.kr-rank{font:700 16px Georgia;color:#e4a9b3}
+.kr-score{font:700 15px Georgia;color:#fff}
+.kr-breakdown{color:#999;font-size:12px}
+.kr-disclaimer{color:#888;font-size:12px;margin-top:24px;line-height:1.8}
+@media(max-width:900px){
+  .kr-raceList{grid-template-columns:1fr}
+  .kr-table{display:block;overflow-x:auto;white-space:nowrap}
+}
+
 /* ===== DRAG & DROP UPLOAD ZONE ===== */
 .dropZone {
   border: 2px dashed var(--line);
